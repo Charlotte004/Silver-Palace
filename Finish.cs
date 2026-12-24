@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -47,10 +47,12 @@ partial class Coffee {
     void NextPhase(Ending next,string label,int delay){
         phase=next;stableEnd=endMisses=0;lastEnd="";phaseStart=Now;until=Now+delay;
         status.Text=label;
+        stage=next==Ending.Rewards?"보상 수량":next==Ending.Verify?"수령 확인":"영업 종료";
+        waitReason=label;Notice("진행",label);
         TraceRun("phase="+next+" target="+Goal+" limit="+SpendLimit);
     }
     void EndStop(string message,string reason){
-        Stop(message);detail.Text=reason;
+        Stop(message,message=="보상 수령 클릭 완료"?"완료":"오류",reason);detail.Text=reason;
     }
     bool StableEnd(string key,int wait){
         if(lastEnd!=key){lastEnd=key;stableEnd=1;firstEnd=Now;return false;}
@@ -68,7 +70,7 @@ partial class Coffee {
         if(Now<until)return;
         if(phase==Ending.PressEscape){
             if(!EscapeOnce()){EndStop("영업 종료 중지","게임 창과 ESC 키 상태를 확인하세요.");return;}
-            NextPhase(Ending.Menu,"영업 종료 메뉴 확인 중",860);
+            ActionSent("Esc · 영업 종료 메뉴 열기");NextPhase(Ending.Menu,"영업 종료 메뉴 확인 중",860);
             detail.Text="영업 종료 항목을 확인하고 있습니다.";return;
         }
         if(Now-phaseStart>(phase==Ending.Summary?20000:13000)){
@@ -114,6 +116,7 @@ partial class Coffee {
         if(!StableEnd(phase.ToString(),phase==Ending.Summary?490:100))return;
         TraceRun("button "+phase+" x="+p.X+" y="+p.Y);
         if(!ClickEnd(p,false)){EndStop("종료 입력 중지","클릭 대상이나 게임 창을 확인하세요.");return;}
+        ActionSent(phase==Ending.Menu?"영업 종료 클릭":phase==Ending.Confirm?"종료 확인 클릭":"경영 결과 확인");
         if(phase==Ending.Menu){
             NextPhase(Ending.Confirm,"영업 종료 확인창 대기",480);detail.Text="영업 종료 확인 버튼만 선택합니다.";
         }else if(phase==Ending.Confirm){
@@ -144,7 +147,7 @@ partial class Coffee {
             beforeMinus=r.Quantity;
             TraceRun("minus "+r.Key+" desired="+allowed);
             if(!ClickEnd(r.Minus,true)){Stop("수량 조절 입력 중단");return;}
-            NextPhase(Ending.Rewards,"보상 수량 조절 · 목표 "+allowed+"개",84);
+            ActionSent("보상 수량 감소 · 현재 "+r.Quantity+"개");NextPhase(Ending.Rewards,"보상 수량 조절 · 목표 "+allowed+"개",84);
             return;
         }
         // The game may already have capped the quantity. Never raise it or press retry.
@@ -152,7 +155,7 @@ partial class Coffee {
         spent=r.Cost;
         TraceRun("claim "+r.Key+" max="+allowed);
         if(!ClickEnd(r.Claim,false)){EndStop("수령 입력 중지","게임에서 수령 여부를 확인하세요.");return;}
-        NextPhase(Ending.Verify,"보상 수령 입력 완료",400);
+        ActionSent("보상 "+r.Quantity+"개 수령 요청 · 일정표 "+spent+"장");NextPhase(Ending.Verify,"보상 수령 입력 완료",400);
     }
     bool PreviewEnd(){
         if(endReader==null)endReader=new EndReader();

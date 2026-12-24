@@ -1,3 +1,10 @@
-/SilverCoffee-*.exe
+﻿/SilverCoffee-*.exe
 *.log
 timing*.txt
+/tests/
+*.ini
+*.previous
+*.tmp
+activity*.log*
+*.png
+*.jpg

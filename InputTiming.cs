@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -32,7 +32,6 @@ partial class Coffee {
     readonly string timingPath;
     long selectionReleased=-1;
     bool loadingTiming;
-    const string timingHelp="다음이 잘 안 넘어가면 다음 전 대기와 누르는 시간을 늘려 보세요.";
     static int Pace(int delay,int percent) { return (delay*100+percent-1)/percent; }
     int Pace(int delay) { return Pace(delay,(int)speed.Value); }
     bool ReadyForNext(long now) { return selectionReleased<0 || now-selectionReleased>=(int)nextWait.Value; }
@@ -59,22 +58,22 @@ partial class Coffee {
         defaults.ForeColor=Color.Wheat;defaults.BackColor=Color.FromArgb(50,42,41);
         defaults.SetBounds(443,390,83,33);defaults.Click+=delegate{LoadTiming(true);SaveTiming();};
         Controls.Add(defaults);
-        TimingLabel("스페이스 간격  (ms)",24,434,188,Color.Aquamarine);
-        retryNext.Text="다음 화면이 안 뜨면 한 번 재시도";
-        retryNext.SetBounds(253,434,275,26);retryNext.Checked=true;Controls.Add(retryNext);
-        string[] names={"다음 전 대기","누르는 시간","재시도 간격","스노우탑 간격"};
+        AddMethod(nextInput,"다음",24);AddMethod(submitInput,"제출",284);
+        retryNext.Text="1단계 다음만 한 번 재시도";
+        retryNext.SetBounds(24,526,240,26);retryNext.Checked=true;Controls.Add(retryNext);
+        string[] names={"입력 전 대기","누르는 시간","재시도 간격","스노우탑 간격"};
         for(int i=0;i<4;i++) TimingLabel(names[i],24+130*i,465,118,Color.Wheat);
         Number(nextWait,names[0]+" (ms)",24,492,112,0,1000,10,80);
         Number(holdTime,names[1]+" (ms)",154,492,112,15,150,5,50);
         Number(retryGap,names[2]+" (ms)",284,492,112,250,2500,50,600);
         Number(snowGap,names[3]+" (ms)",414,492,112,150,1500,25,300);
-        timingInfo.SetBounds(24,526,502,28);timingInfo.ForeColor=Color.Silver;
-        timingInfo.Font=new Font(Font.FontFamily,9);timingInfo.Text=timingHelp;Controls.Add(timingInfo);
+        timingInfo.SetBounds(266,526,260,28);timingInfo.TextAlign=ContentAlignment.MiddleRight;timingInfo.ForeColor=Color.Silver;
+        timingInfo.Font=new Font(Font.FontFamily,9);timingInfo.Text="단위 ms  ·  제출은 재시도 안 함";Controls.Add(timingInfo);
         retryNext.CheckedChanged+=TimingChanged; fast.CheckedChanged+=TimingChanged;
         LoadTiming(false);
     }
     void EnableTiming() {
-        defaults.Enabled=retryNext.Enabled=speed.Enabled=holdTime.Enabled=nextWait.Enabled=snowGap.Enabled=!active;
+        nextInput.Enabled=submitInput.Enabled=defaults.Enabled=retryNext.Enabled=speed.Enabled=holdTime.Enabled=nextWait.Enabled=snowGap.Enabled=!active;
         retryGap.Enabled=!active && retryNext.Checked;
     }
     void TimingChanged(object sender,EventArgs e) {
@@ -95,6 +94,8 @@ partial class Coffee {
                 }
             } catch(IOException){values.Clear();} catch(UnauthorizedAccessException){values.Clear();}
         }
+        nextInput.SelectedIndex=Option(values,"NextInput",0,0,1);
+        submitInput.SelectedIndex=Option(values,"SubmitInput",0,0,1);
         speed.Value=Option(values,"Speed",100,25,200);
         nextWait.Value=Option(values,"NextDelay",80,0,1000);
         holdTime.Value=Option(values,"Hold",50,15,150);
@@ -106,7 +107,8 @@ partial class Coffee {
     }
     string TimingValues() {
         return "Speed="+speed.Value+"\nNextDelay="+nextWait.Value+"\nHold="+holdTime.Value+
-            "\nRetryGap="+retryGap.Value+"\nSnowGap="+snowGap.Value+"\nRetry="+(retryNext.Checked?1:0)+"\nFast="+(Fast?1:0);
+            "\nRetryGap="+retryGap.Value+"\nSnowGap="+snowGap.Value+"\nRetry="+(retryNext.Checked?1:0)+"\nFast="+(Fast?1:0)+
+            "\nNextInput="+nextInput.SelectedIndex+"\nSubmitInput="+submitInput.SelectedIndex;
     }
     void SaveTiming() {
         string temp=timingPath+"."+Guid.NewGuid().ToString("N")+".tmp";
@@ -114,9 +116,10 @@ partial class Coffee {
             Directory.CreateDirectory(Path.GetDirectoryName(timingPath));
             File.WriteAllText(temp,TimingValues());
             if(File.Exists(timingPath))File.Replace(temp,timingPath,null);else File.Move(temp,timingPath);
-            timingInfo.ForeColor=Color.Silver;timingInfo.Text="자동 저장됨  ·  진행 속도는 재료 선택과 화면 전환 대기에 적용됩니다.";
+            timingInfo.ForeColor=Color.Silver;timingInfo.Text="자동 저장됨  ·  시간 단위 ms";
         } catch(Exception) {
-            timingInfo.ForeColor=Color.LightSalmon;timingInfo.Text="설정을 저장하지 못했습니다. 이번 실행에만 적용됩니다.";
+            timingInfo.ForeColor=Color.LightSalmon;timingInfo.Text="저장 실패 · 이번 실행만 적용";
+            stage="입력 설정";Notice("오류","설정 파일을 저장할 수 없습니다. 폴더 권한을 확인하세요.");
             try { File.Delete(temp); }catch(IOException){}catch(UnauthorizedAccessException){}
         }
     }
@@ -133,21 +136,21 @@ partial class Coffee {
     }
     void CheckNext(int page) {
         if(!nextStep.Waiting)return;
-        if(page==2){ nextStep.Clear();return; }
+        if(page==2){ nextStep.Clear();Notice("확인","토핑 선택 화면으로 전환");stage="2단계 · 토핑 확인";waitReason="토핑 주문 판독 대기";return; }
         int gap=(int)retryGap.Value;
         if(page==1 && nextStep.Expired(Now,gap)){
-            Stop("다음 화면 전환 지연 · 입력 중지");
-            detail.Text="원두 선택 화면을 확인하고 대기 시간을 늘린 뒤 다시 시작하세요.";
+            Stop("다음 화면 전환 지연 · 입력 중지","오류","입력 전 대기 시간을 늘려 보세요.");
+            detail.Text="원두 화면에서 입력 전 대기를 늘린 뒤 다시 시작하세요.";
             return;
         }
         if(!retryNext.Checked || !nextStep.Due(Now,gap))return;
         // Use the current screenshot twice across distinct timer ticks. Unknown images reset the check.
         string key=page==1?SelectedOrder():null;
         if(!nextStep.Confirm(key,Now,gap))return;
-        if(!SpaceOnce())return;
+        if(!PageInput(1))return;
         nextStep.Retried(Now);
-        TraceRun("next retry once gap="+gap);
-        status.Text="다음 화면 대기 · 스페이스 1회 재시도";
+        lastAction="다음 "+nextInput.Text+" 1회 재시도";Notice("재시도",lastAction);TraceRun("next retry once gap="+gap);
+        status.Text="다음 화면 대기 · "+nextInput.Text+" 1회 재시도";
         until=Now+Pace(Fast?FastPageWait:110);
     }
 }

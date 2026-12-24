@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 partial class Coffee {
@@ -80,9 +80,9 @@ partial class Coffee {
     bool PermitOrder(int points,long ms){
         // Delayed score animation must not authorize an extra order using old points.
         if(Goal==0)return true;
-        if(awaitingAt<0)awaitingAt=ms;
+        if(awaitingAt<0){awaitingAt=ms;stage="점수 확인";waitReason="진행 점수 갱신 대기";}
         if(ms-awaitingAt>=5500){
-            Stop("점수 확인 지연 · 안전 정지");
+            Stop("점수 확인 지연 · 안전 정지","오류","우측 상단 점수를 확인하세요.");
             detail.Text="우측 상단 점수를 확인하고 원두 화면에서 F8로 재시작하세요.";
             return false;
         }
@@ -102,13 +102,13 @@ partial class Coffee {
         }
         if(readScore!=points){
             readScore=points;
-            TraceRun("score="+points+" target="+Goal+" done="+done);
+            Notice("확인",Points(points)+"  /  목표 "+Points(Goal));TraceRun("score="+points+" target="+Goal+" done="+done);
             UpdateScoreLine();
         }
         awaitingAt=-1;
         if(points>=Goal){
             if(autoClaim.Checked){StartEnding();return false;}
-            Stop("목표 도달 · "+Points(points));
+            Stop("목표 도달 · "+Points(points),"완료");
             detail.Text="목표 "+Points(Goal)+" 이상 · 다음 주문 전에 정지했습니다.";
             return false;
         }
