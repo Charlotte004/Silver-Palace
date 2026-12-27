@@ -6,7 +6,7 @@ using System.Windows.Forms;
 using System.IO;
 using System.Collections.Generic;
 
-[assembly:System.Reflection.AssemblyVersion("1.0.10.0")] [assembly:System.Reflection.AssemblyInformationalVersion("1.0.10")] partial class Coffee:Form {
+[assembly:System.Reflection.AssemblyVersion("1.0.11.0")] [assembly:System.Reflection.AssemblyInformationalVersion("1.0.11")] partial class Coffee:Form {
  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out int id);
@@ -43,10 +43,10 @@ using System.Collections.Generic;
  public Coffee():this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SilverCoffee","input-timing.ini")){}
  internal Coffee(string preferences){
  timingPath=preferences;
- Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text="실버팰리스  ·  커피 공방 1.0.10";AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(974,674);BackColor=Color.FromArgb(31,26,28);
+ Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text="실버팰리스  ·  커피 공방 1.0.11";AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(974,674);BackColor=Color.FromArgb(31,26,28);
  ForeColor=Color.Linen;Font=new Font("Malgun Gothic",10);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
  StartPosition=FormStartPosition.CenterScreen;
- LabelAt(new Label(),"COFFEE   /   커피 공방   1.0.10",21,16,Color.Wheat);
+ LabelAt(new Label(),"COFFEE   /   커피 공방   1.0.11",21,16,Color.Wheat);
  LabelAt(status,"대기 중",69,12,Color.Aquamarine);
  LabelAt(detail,"F8 영업 피크 입장 1회(2장) · 원두 시작 · 불 조절 이어가기",104,10,Color.White);
 
@@ -84,6 +84,9 @@ using System.Collections.Generic;
  if(!wide&&Math.Abs(ratio-16.0/9)>.025){status.Text="16:9 또는 21:9 게임 화면이 필요합니다.";return;}
  if(screen!=null)screen.Dispose();screen=new Bitmap(src);}
  Normalize();PreviewScore();if(Lobby()){status.Text="영업 피크 · 제조 시작 인식";detail.Text="이미지 확인 완료 · 클릭 없음";return;}int aim,pos;
+ int heatCenter,heatBase;
+ if(Page()==0&&FindPrecisionHeat(out heatCenter,out aim,out heatBase)){
+    status.Text="정밀 불 조절 · 회색 기준선 인식";detail.Text="채움 방식 · 실제 입력 없음 · 게임 화면에서 F8";return;}
  if(Gauge(out aim,out pos)){status.Text="게이지 · 목표 "+aim+" / 현재 "+pos;detail.Text="스크린샷 분석 완료";return;}
  int page=Page(),bean=Bean(),cup,milk,syr;bool top;
  if(page<1||bean<0){if(PreviewEnd())return;status.Text="주문표 또는 재료 패널을 찾지 못했습니다.";detail.Text="게임 영역만 캡처한 원본을 넣어 주세요.";return;}
@@ -98,7 +101,7 @@ using System.Collections.Generic;
  timer.Interval=15;timer.Tick+=Tick;timer.Start();FormClosing+=delegate{timer.Stop();if(active)Stop("프로그램 종료","중지");else Release();};
  FormClosed+=delegate{timer.Dispose();if(screen!=null)screen.Dispose();im.Dispose();orders.Dispose();withGauge.Dispose();if(endReader!=null)endReader.Dispose();};
  }
- void Release(){if(held){mouse_event(4,0,0,0,UIntPtr.Zero);held=false;}}
+ void Release(){ReleaseHeat();if(held){mouse_event(4,0,0,0,UIntPtr.Zero);held=false;}}
  void Stop(string msg,string kind="오류",string advice=""){
  Release();
  if(active){
@@ -130,7 +133,7 @@ using System.Collections.Generic;
  if(!match){lobbyFrames=0;return false;}
  if(entered||++lobbyFrames<4)return false;
  entered=true;return true;}
- bool LimitReached(int page){return Goal==0&&page==1&&count.Value>0&&done>=count.Value;} void Begin(){ BeginJournal();if(Process.GetProcessesByName("SilverCoffee-1.0.0").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.2").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.3").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.4").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.5").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.6").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.7").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.8").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.9").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.10").Length>1||Process.GetProcessesByName("SilverCoffee-0.002").Length>0||Process.GetProcessesByName("SilverCoffee-0.001").Length>0||Process.GetProcessesByName("SilverCoffee-v4").Length>0||Process.GetProcessesByName("SilverCoffee-v5").Length>0){Stop("기존 매크로를 종료한 뒤 다시 시작하세요.");return;}
+ bool LimitReached(int page){return Goal==0&&page==1&&count.Value>0&&done>=count.Value;} void Begin(){ BeginJournal();if(Process.GetProcessesByName("SilverCoffee-1.0.0").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.2").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.3").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.4").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.5").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.6").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.7").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.8").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.9").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.10").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.11").Length>1||Process.GetProcessesByName("SilverCoffee-0.002").Length>0||Process.GetProcessesByName("SilverCoffee-0.001").Length>0||Process.GetProcessesByName("SilverCoffee-v4").Length>0||Process.GetProcessesByName("SilverCoffee-v5").Length>0){Stop("기존 매크로를 종료한 뒤 다시 시작하세요.");return;}
  ValidateChildren();
  game=GetForegroundWindow();int id;GetWindowThreadProcessId(game,out id);
  using(var p=Process.GetProcessById(id)){
@@ -180,7 +183,7 @@ using System.Collections.Generic;
  r.Union(new Rectangle(568,90,116,41));
  r.Union(new Rectangle(571,277,62,56));
  r.Union(new Rectangle(646,412,200,32));
- if(gauge)r.Union(new Rectangle(515,29,182,439));
+ if(gauge){r.Union(new Rectangle(515,29,182,439));r.Union(new Rectangle(725,353,122,117));}
  return r;
  }
  readonly Region orders=DetectionAreas(false),withGauge=DetectionAreas(true);
@@ -327,11 +330,11 @@ using System.Collections.Generic;
  bool pendingSnow,locked;
  long lastTap,prevTime;
  int hits,previousAim=-1;
- void ResetSnow(){hits=0;locked=false;arrow=previousAim=-1;lastTap=-2000;prevTime=0;ResetGaugeEvidence();}
+ void ResetSnow(){ReleaseHeat();heatIssued=false;hits=0;locked=false;arrow=previousAim=-1;lastTap=-2000;prevTime=0;ResetGaugeEvidence();}
  long captureAt,checkedAt,priorTap;int priorRow=-1;
- string logFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SilverCoffee","timing1010.txt");
+ string logFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SilverCoffee","timing1011.txt");
  void TraceRun(string msg){try{File.AppendAllText(logFile,Now+" "+msg+Environment.NewLine);}catch(IOException){}catch(UnauthorizedAccessException){}}
- void StartLog(){try{Directory.CreateDirectory(Path.GetDirectoryName(logFile));File.WriteAllText(logFile,"1.0.10 "+DateTime.Now.ToString("s")+" target="+Goal+" maxSpend="+SpendLimit+" auto="+autoClaim.Checked+" "+TimingValues().Replace('\n',' ')+Environment.NewLine);}catch(Exception){}}
+ void StartLog(){try{Directory.CreateDirectory(Path.GetDirectoryName(logFile));File.WriteAllText(logFile,"1.0.11 "+DateTime.Now.ToString("s")+" target="+Goal+" maxSpend="+SpendLimit+" auto="+autoClaim.Checked+" "+TimingValues().Replace('\n',' ')+Environment.NewLine);}catch(Exception){}}
  static int[] pixels=new int[W*H];
  static Color Pixel(int x,int y){return Color.FromArgb(pixels[y*W+x]);}
  void ReadPixels(){
@@ -431,7 +434,13 @@ using System.Collections.Generic;
     return;
  }
  if(Now<until)return;
- captureAt=Now;if(!ReadScreen()){BreakObservation();return;}long frameMs=Now-captureAt;
+ if(heatHeld&&Now-heatStart>=2200){Stop("정밀 불 조절 입력 시간 초과 · 키 해제");return;}
+ captureAt=Now;if(!ReadScreen()){
+    if(heatHeld&&(!noUpdate||Now-lastFrameAt>120))Stop("정밀 불 조절 캡처 중단 · 키 해제","중지");
+    BreakObservation();return;
+ }
+ long frameMs=Now-captureAt;
+ if(heatHeld){FollowPrecisionHeat();return;}
  if(quickGaugeOnly){
     if(Lobby())ResetGaugeEvidence();
     else if(HandleGauge(Page()))return;

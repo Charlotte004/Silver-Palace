@@ -25,7 +25,7 @@ partial class Coffee {
             Locked=locked, LastTap=lastTap
         };
     }
-    void BeginGauge(int aim){
+    void BeginGauge(int aim,bool precision=false){
         bool fromF8=lastPage==0;
         if(fromF8){
             // A direct start owns only the gauge. Never send Next or Submit,
@@ -45,19 +45,26 @@ partial class Coffee {
             }
         }
         pausedGauge=null;pendingSnow=true;lastGood=Now;
-        ConfirmSubmit("불 조절 게이지");
-        Step("불 조절",fromF8?"F8 이어가기 · 확정 "+done+"회 · 화살표 중앙 판정 대기":"화살표 중앙 판정 대기");
+        ConfirmSubmit(precision?"정밀 불 조절":"불 조절 게이지");
+        Step(precision?"정밀 불 조절":"불 조절",(fromF8?"F8 이어가기 · 확정 "+done+"회 · ":"")+
+            (precision?"회색 기준선 확인":"화살표 중앙 판정 대기"));
         TraceRun("gauge confirmed aim="+aim+" fromF8="+fromF8+" done="+done);
     }
     int observedTarget=-1,observedX=-1;
     long observedFrame=-1;
 
     void ResetGaugeEvidence(){
-        observedTarget=observedX=-1;observedFrame=-1;arrow=-1;
+        observedTarget=observedX=-1;observedFrame=heatSeen=-1;arrow=-1;
     }
 
     bool HandleGauge(int page){
-        int aim,pos;
+        int aim,pos,x,bottom;
+        if(page==0&&!heatIssued&&FindPrecisionHeat(out x,out aim,out bottom)){
+            observedFrame=-1;arrow=-1;
+            StartPrecisionHeat(x,aim,bottom);
+            return true;
+        }
+        heatSeen=-1;
         if(page!=0||!Gauge(out aim,out pos)){
             ResetGaugeEvidence();
             if(!pendingSnow)return false; // AwaitSubmit owns the normal two-frame check.

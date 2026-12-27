@@ -24,7 +24,7 @@ partial class Coffee {
     bool alertsOnly,logUnavailable;
     string stage="시작 대기",waitReason="",lastAction="";
     int alertCount;
-    string JournalPath {get{return Path.Combine(Path.GetDirectoryName(timingPath),"activity1010.log");}}
+    string JournalPath {get{return Path.Combine(Path.GetDirectoryName(timingPath),"activity1011.log");}}
     Color KindColor(string kind){
         if(kind=="오류")return Color.LightSalmon;
         if(kind=="지연"||kind=="재시도")return Color.Wheat;
