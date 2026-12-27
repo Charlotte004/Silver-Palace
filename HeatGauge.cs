@@ -1,9 +1,54 @@
 using System;
 
 partial class Coffee {
-    // Waiting for a submission and actively playing its gauge are separate.
-    // Both need fresh gauge pixels in fast mode, regardless of the recipe.
-    bool WatchGauge { get { return submitPending||pendingSnow; } }
+    // Read the gauge area in fast mode even when F8 starts on an existing bar.
+    // Merely looking for a bar is not evidence of an earlier submission.
+    bool WatchGauge { get { return submitPending||pendingSnow||
+        (lastPage==0&&!entered&&taps==0&&phase==Ending.None&&settlementOnly==0); } }
+    sealed class GaugePause {
+        public IntPtr Window;
+        public string Limits;
+        public int ProcessId, Done, Score, SubmittedScore, Hits, Aim;
+        public long LastTap;
+        public bool AwaitingSubmit, Locked;
+    }
+    GaugePause pausedGauge;
+    bool quickGaugeOnly;
+
+    void SaveGauge(){
+        if(phase!=Ending.None||settlementOnly!=0){pausedGauge=null;return;}
+        if(!submitPending&&!pendingSnow)return;
+        pausedGauge=new GaugePause {
+            Window=game, ProcessId=sessionId, Limits=CurrentLimits(),
+            Done=done, Score=readScore, SubmittedScore=submittedScore,
+            AwaitingSubmit=submitPending, Hits=hits, Aim=previousAim,
+            Locked=locked, LastTap=lastTap
+        };
+    }
+    void BeginGauge(int aim){
+        bool fromF8=lastPage==0;
+        if(fromF8){
+            // A direct start owns only the gauge. Never send Next or Submit,
+            // and do not count a cup submitted outside this run.
+            lastPage=2;paused=null;quickGaugeOnly=false;
+            ResetTracking();last="";toppingFrames=0;
+            if(pausedGauge!=null){
+                // Carry over the key lock, but use only new frames for speed.
+                hits=pausedGauge.Hits;lastTap=pausedGauge.LastTap;
+                locked=pausedGauge.Locked&&Math.Abs(aim-pausedGauge.Aim)<=10;
+                if(pausedGauge.Limits==CurrentLimits()){
+                    done=pausedGauge.Done;readScore=pausedGauge.Score;
+                    submittedScore=pausedGauge.SubmittedScore;
+                    submitPending=pausedGauge.AwaitingSubmit;
+                    UpdateScoreLine();
+                }
+            }
+        }
+        pausedGauge=null;pendingSnow=true;lastGood=Now;
+        ConfirmSubmit("불 조절 게이지");
+        Step("불 조절",fromF8?"F8 이어가기 · 확정 "+done+"회 · 화살표 중앙 판정 대기":"화살표 중앙 판정 대기");
+        TraceRun("gauge confirmed aim="+aim+" fromF8="+fromF8+" done="+done);
+    }
     int observedTarget=-1,observedX=-1;
     long observedFrame=-1;
 
@@ -26,7 +71,7 @@ partial class Coffee {
             return false;
         }
 
-        firstFrames=stable=0;
+        firstFrames=stable=toppingFrames=0;
         if(pos<0){
             ResetGaugeEvidence();
             Waiting("불 조절 화살표 확인 중 · 입력 보류");
@@ -41,16 +86,11 @@ partial class Coffee {
             Waiting("불 조절 게이지 재확인 중");
             return true;
         }
-        if(!pendingSnow){
-            pendingSnow=true;
-            ConfirmSubmit("불 조절 게이지");
-            Step("불 조절","화살표 중앙 판정 대기");
-            TraceRun("gauge confirmed aim="+aim+" pos="+pos+" done="+done);
-        }
+        if(!pendingSnow)BeginGauge(aim);
         status.Text="불 조절 · 중앙 "+aim+" / 화살표 "+pos;
         detail.Text="스페이스 입력 "+hits+"회 · 게이지 종료 대기";
         if(!snow.Checked){
-            Stop("불 조절은 직접 진행하세요.","중지","스노우탑 중앙 스페이스 옵션이 꺼져 있습니다.");
+            Stop("불 조절 자동 입력 꺼짐","중지","스노우탑 중앙 스페이스를 켜고 게임 화면에서 F8을 누르세요.");
             return true;
         }
         Waiting("화살표 중앙 판정 대기");

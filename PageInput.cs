@@ -39,7 +39,7 @@ partial class Coffee {
         return true;
     }
     void SentSubmit(bool top){
-        paused=null;
+        paused=null;pausedGauge=null;
         submitPending=true;submitDelayed=false;firstFrames=0;submittedAt=Now;
         // A missing topping icon doesn't rule out an actual gauge.
         pendingSnow=false;ResetSnow();ResetTracking();

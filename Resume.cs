@@ -29,8 +29,9 @@ partial class Coffee {
             return true;
         }
         if(!edge||!Enabled)return false;
-        // Never debounce a stop. Only re-arm a start after a quiet interval.
-        if(Now<restartAfter){
+        // A second press may immediately recheck an interrupted gauge, but
+        // must not start another order or spend tickets in the lobby.
+        if(Now<restartAfter&&pausedGauge==null){
             restartAfter=Now+650;
             detail.Text="정지 상태입니다. 키를 놓고 1초 뒤 F8을 한 번 누르세요.";
             return true;
@@ -63,6 +64,9 @@ partial class Coffee {
     void ResetResume(int id){
         sessionId=id;toppingFrames=0;
         if(!CanResume())paused=null;
+        quickGaugeOnly=pausedGauge!=null&&Now<restartAfter;
+        if(pausedGauge!=null&&(pausedGauge.ProcessId!=id||pausedGauge.Window!=game||settlementOnly!=0))
+            pausedGauge=null;
     }
     bool CheckStartingPage(int page){
         if(lastPage!=0||page!=2){toppingFrames=0;return true;}
@@ -88,7 +92,7 @@ partial class Coffee {
                 return false;
             }
         }
-        done=paused.Done;readScore=paused.Score;UpdateScoreLine();
+        pausedGauge=null;done=paused.Done;readScore=paused.Score;UpdateScoreLine();
         savedBean=bean;savedCup=cup;followingSecond=paused.Second;
         trackedOrder=identity;lastPage=1;last="";stable=0;
         lastGood=Now;
