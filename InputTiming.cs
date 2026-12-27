@@ -10,6 +10,7 @@ internal sealed class NextTransition {
     long releasedAt, observedAt;
     bool retried;
     public void Clear() { order=null; observedAt=-1; retried=false; }
+    public void BreakConfirmation() { observedAt=-1; }
     public void Sent(string key,long now) { Clear(); order=key; releasedAt=now; }
     public void Retried(long now) { releasedAt=now; retried=true; observedAt=-1; }
     public bool Waiting { get { return order!=null; } }

@@ -23,6 +23,8 @@ partial class Coffee {
         if(GetAsyncKeyState(32)<0||GetAsyncKeyState(1)<0){
             Waiting("누르고 있는 스페이스바 또는 마우스 버튼을 놓아 주세요.");return false;
         }
+        // From this point even an interrupted Submit may have reached the game.
+        if(page==2)paused=null;
         if(choice.SelectedIndex==0)return SpaceOnce();
         if(!Down(750,449))return false;
         bool interrupted=false;
@@ -37,6 +39,7 @@ partial class Coffee {
         return true;
     }
     void SentSubmit(bool top){
+        paused=null;
         submitPending=true;submitDelayed=false;firstFrames=0;submittedAt=Now;
         pendingSnow=top;ResetSnow();ResetTracking();
         stage="2단계 · 제출 확인";

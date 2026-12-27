@@ -78,7 +78,7 @@ partial class Coffee {
             else EndStop("종료 절차 중지 · 화면 확인 필요","화면 또는 일정표 판독이 불확실해 추가 입력을 중지했습니다.");
             return;
         }
-        ReadScreen();
+        if(!ReadScreen()){if(!noUpdate){stableEnd=0;lastEnd="";}return;}
         endReader.Load(screen,altView);
         if(!Safe()){Stop("창 전환 또는 정지 요청");return;}
         until=Now+48;
