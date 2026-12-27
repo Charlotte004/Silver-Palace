@@ -41,9 +41,10 @@ partial class Coffee {
     void SentSubmit(bool top){
         paused=null;
         submitPending=true;submitDelayed=false;firstFrames=0;submittedAt=Now;
-        pendingSnow=top;ResetSnow();ResetTracking();
+        // A missing topping icon doesn't rule out an actual gauge.
+        pendingSnow=false;ResetSnow();ResetTracking();
         stage="2단계 · 제출 확인";
-        waitReason=top?"스노우탑 게이지 또는 원두 화면 대기":"다음 원두 화면 대기";
+        waitReason=top?"스노우탑 · 불 조절 또는 원두 화면 대기":"불 조절 또는 다음 원두 화면 대기";
         ActionSent("제출 "+submitInput.Text+"  ·  "+waitReason);
         status.Text="제출 입력 전송 · 화면 전환 확인 중";
     }
@@ -64,7 +65,7 @@ partial class Coffee {
         }
         if(!submitDelayed&&Now-submittedAt>=Math.Max(1400,(int)retryGap.Value+400)){
             submitDelayed=true;
-            string why=page==2?"제출 후 토핑 화면이 그대로입니다.":"제출 후 다음 화면을 확인하지 못했습니다.";
+            string why=page==2?"제출 후 토핑 화면이 그대로입니다.":"제출 후 불 조절 또는 원두 화면을 확인하지 못했습니다.";
             string hint=page==2&&submitInput.SelectedIndex==1?"직접 스페이스바로 넘길 수 있습니다.":"화면을 확인하세요. 자동으로 다시 누르지 않습니다.";
             status.Text="제출 확인 지연 · "+submitInput.Text;
             detail.Text=hint;waitReason=why;Notice("지연",why+" "+hint);

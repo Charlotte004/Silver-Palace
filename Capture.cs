@@ -78,6 +78,7 @@ partial class Coffee {
     void BreakObservation(){
         if(noUpdate)return;
         stable=lobbyFrames=firstFrames=toppingFrames=consistent=0;
+        ResetGaugeEvidence();
         last="";arrow=-1;candidateScore=-1;
         nextStep.BreakConfirmation();
     }

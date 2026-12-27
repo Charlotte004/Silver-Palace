@@ -6,7 +6,7 @@ using System.Windows.Forms;
 using System.IO;
 using System.Collections.Generic;
 
-[assembly:System.Reflection.AssemblyVersion("1.0.8.0")] [assembly:System.Reflection.AssemblyInformationalVersion("1.0.8")] partial class Coffee:Form {
+[assembly:System.Reflection.AssemblyVersion("1.0.9.0")] [assembly:System.Reflection.AssemblyInformationalVersion("1.0.9")] partial class Coffee:Form {
  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out int id);
@@ -43,10 +43,10 @@ using System.Collections.Generic;
  public Coffee():this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SilverCoffee","input-timing.ini")){}
  internal Coffee(string preferences){
  timingPath=preferences;
- Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text="실버팰리스  ·  커피 공방 1.0.8";AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(974,674);BackColor=Color.FromArgb(31,26,28);
+ Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text="실버팰리스  ·  커피 공방 1.0.9";AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(974,674);BackColor=Color.FromArgb(31,26,28);
  ForeColor=Color.Linen;Font=new Font("Malgun Gothic",10);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
  StartPosition=FormStartPosition.CenterScreen;
- LabelAt(new Label(),"COFFEE   /   커피 공방   1.0.8",21,16,Color.Wheat);
+ LabelAt(new Label(),"COFFEE   /   커피 공방   1.0.9",21,16,Color.Wheat);
  LabelAt(status,"대기 중",69,12,Color.Aquamarine);
  LabelAt(detail,"F8 영업 피크 입장 1회 (입장권 2장) 또는 원두 화면 시작",104,10,Color.White);
 
@@ -128,7 +128,7 @@ using System.Collections.Generic;
  if(!match){lobbyFrames=0;return false;}
  if(entered||++lobbyFrames<4)return false;
  entered=true;return true;}
- bool LimitReached(int page){return Goal==0&&page==1&&count.Value>0&&done>=count.Value;} void Begin(){ BeginJournal();if(Process.GetProcessesByName("SilverCoffee-1.0.0").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.2").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.3").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.4").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.5").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.6").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.7").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.8").Length>1||Process.GetProcessesByName("SilverCoffee-0.002").Length>0||Process.GetProcessesByName("SilverCoffee-0.001").Length>0||Process.GetProcessesByName("SilverCoffee-v4").Length>0||Process.GetProcessesByName("SilverCoffee-v5").Length>0){Stop("기존 매크로를 종료한 뒤 다시 시작하세요.");return;}
+ bool LimitReached(int page){return Goal==0&&page==1&&count.Value>0&&done>=count.Value;} void Begin(){ BeginJournal();if(Process.GetProcessesByName("SilverCoffee-1.0.0").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.2").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.3").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.4").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.5").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.6").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.7").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.8").Length>0||Process.GetProcessesByName("SilverCoffee-1.0.9").Length>1||Process.GetProcessesByName("SilverCoffee-0.002").Length>0||Process.GetProcessesByName("SilverCoffee-0.001").Length>0||Process.GetProcessesByName("SilverCoffee-v4").Length>0||Process.GetProcessesByName("SilverCoffee-v5").Length>0){Stop("기존 매크로를 종료한 뒤 다시 시작하세요.");return;}
  ValidateChildren();
  game=GetForegroundWindow();int id;GetWindowThreadProcessId(game,out id);
  using(var p=Process.GetProcessById(id)){
@@ -184,7 +184,7 @@ using System.Collections.Generic;
  readonly Region orders=DetectionAreas(false),withGauge=DetectionAreas(true);
  void Normalize(bool clipped=false){
  using(var g=Graphics.FromImage(im)){g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.Bilinear;if(!wide){
- if(clipped)g.Clip=pendingSnow?withGauge:orders;
+ if(clipped)g.Clip=WatchGauge?withGauge:orders;
  g.DrawImage(screen,0,0,W,H);
  }else{g.Clear(Color.Gray);Map(g,14,95,281,135,39.48,100);Map(g,640,60,215,281,642,63);Map(g,551,120,72,249,560,77);Map(g,700,340,80,48,716,293);}}ReadPixels();}
  void Map(Graphics g,int x,int y,int w,int h,double u,double v){g.DrawImage(screen,new Rectangle(x,y,w,h),(float)(u*screen.Width/873.0),(float)(v*screen.Height/374.0),(float)(w*1.07*screen.Width/873.0),(float)(h*1.07*screen.Height/374.0),GraphicsUnit.Pixel);} int N(int x,int y,int w,int h,Func<Color,bool> test){
@@ -325,11 +325,11 @@ using System.Collections.Generic;
  bool pendingSnow,locked;
  long lastTap,prevTime;
  int hits,previousAim=-1;
- void ResetSnow(){hits=0;locked=false;arrow=previousAim=-1;lastTap=-2000;prevTime=0;}
+ void ResetSnow(){hits=0;locked=false;arrow=previousAim=-1;lastTap=-2000;prevTime=0;ResetGaugeEvidence();}
  long captureAt,checkedAt,priorTap;int priorRow=-1;
- string logFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SilverCoffee","timing108.txt");
+ string logFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SilverCoffee","timing109.txt");
  void TraceRun(string msg){try{File.AppendAllText(logFile,Now+" "+msg+Environment.NewLine);}catch(IOException){}catch(UnauthorizedAccessException){}}
- void StartLog(){try{Directory.CreateDirectory(Path.GetDirectoryName(logFile));File.WriteAllText(logFile,"1.0.8 "+DateTime.Now.ToString("s")+" target="+Goal+" maxSpend="+SpendLimit+" auto="+autoClaim.Checked+" "+TimingValues().Replace('\n',' ')+Environment.NewLine);}catch(Exception){}}
+ void StartLog(){try{Directory.CreateDirectory(Path.GetDirectoryName(logFile));File.WriteAllText(logFile,"1.0.9 "+DateTime.Now.ToString("s")+" target="+Goal+" maxSpend="+SpendLimit+" auto="+autoClaim.Checked+" "+TimingValues().Replace('\n',' ')+Environment.NewLine);}catch(Exception){}}
  static int[] pixels=new int[W*H];
  static Color Pixel(int x,int y){return Color.FromArgb(pixels[y*W+x]);}
  void ReadPixels(){
@@ -374,6 +374,11 @@ using System.Collections.Generic;
  static bool Bar(Color c){return c.R>205&&c.G>177&&c.B>=90&&c.B<177&&c.R-c.G>12&&c.G-c.B>34;}
  static bool Ivory(Color c){return c.R>218&&c.G>207&&c.B>149&&c.R-c.B>=12;}
  bool Gauge(out int aim,out int pos){
+ // Try the original scan first. At low resolution the antialiased arrow
+ // can split the track. Retry only the shape check with a slightly wider gap.
+ return ReadTrack(2,out aim,out pos)||ReadTrack(5,out aim,out pos);
+ }
+ bool ReadTrack(int gapLimit,out int aim,out int pos){
  aim=pos=-1;int cx=0,start=0,finish=0,longest=0;
  for(int x=567;x<=596;x+=2){
  int run=0,gaps=0;
@@ -381,7 +386,7 @@ using System.Collections.Generic;
  Color c=Pixel(x,y);
  bool black=c.R<32&&c.G<32&&c.B<32;
  bool band=c.R>136&&c.G>102&&c.G<c.R-9&&c.B<c.G-22;
- if(!black&&!band){if(++gaps>2){run=0;continue;}}else gaps=0;
+ if(!black&&!band){if(++gaps>gapLimit){run=0;continue;}}else gaps=0;
  run++;
  if(run>longest){longest=run;cx=x;start=y-run+1;finish=y;}
  }}
@@ -400,7 +405,7 @@ using System.Collections.Generic;
  if(line>largest){largest=line;aim=y-line/2;}
  }
  if(largest<16||largest>28)return false; int peak=0;
- for(int y=start;y<=finish;y++){
+ for(int y=start-4;y<=finish+4;y++){
  int tip=N(cx-9,y,10,1,Ivory);
  if(tip<3)continue;
  int tail=N(cx-26,y-1,14,3,Ivory);
@@ -417,12 +422,13 @@ using System.Collections.Generic;
  if(phase!=Ending.None){FinishTick();return;}
  if(Now-started>300000){Stop("실행 제한 시간 5분 도달","중지");return;}
  if(Now-lastGood>(entered&&lastPage==0?30000:13000)){
-    if(submitPending||nextStep.Waiting)Stop(submitPending?"제출 확인 시간 초과":"다음 화면 확인 시간 초과");
+    if(pendingSnow)Stop("불 조절 시간 초과","오류","게이지와 화살표를 확인하고 직접 마무리하세요.");
+    else if(submitPending||nextStep.Waiting)Stop(submitPending?"제출 확인 시간 초과":"다음 화면 확인 시간 초과");
     else Stop("인식 대기 시간 초과","오류",ScreenAdvice());
     return;
  }
  if(Now<until)return;
- captureAt=Now;if(!ReadScreen()){BreakObservation();return;}long frameMs=Now-captureAt;int aim,pos;
+ captureAt=Now;if(!ReadScreen()){BreakObservation();return;}long frameMs=Now-captureAt;
  if(lastPage!=0&&Lobby()){Stop("영업 화면 복귀 · 확인된 제출 "+done+"회","완료");return;} if(lastPage==0){
  bool lobby=Lobby();
  if(lobby){
@@ -435,18 +441,9 @@ using System.Collections.Generic;
  until=Now+Pace(Fast?FastEntryWait:650);lastGood=Now;}
  return;}
  CanEnter(false);}
- if(pendingSnow&&Gauge(out aim,out pos)){
- ConfirmSubmit("스노우탑 게이지");
- Step("스노우탑","중앙 판정 대기");
-
- status.Text="스노우탑 · 중앙 "+aim+" / 화살표 "+pos;
- detail.Text="스페이스 입력 "+hits+"회 · 게이지 종료 대기";
- if(!snow.Checked){Stop("게이지는 직접 조작하세요.","중지");return;}
- if(Timing(aim,pos,Now)){
- if(hits>=8){Stop("게이지 시간 초과 · 직접 확인하세요.");return;}
- long when=Now;if(Pulse()){ActionSent("중앙 스페이스바 "+hits+"회");TraceRun("tap n="+hits+" aim="+aim+" pos="+pos+" delay="+(when-captureAt)+" ring="+Ring());}checkedAt=Now;}
- else if(Now-checkedAt>=55){checkedAt=Now;TraceRun("gauge aim="+aim+" pos="+pos+" ring="+Ring());}
- return;} Release();arrow=-1;int page=Page();
+ int page=Page();
+ if(WatchGauge&&HandleGauge(page))return;
+ Release();arrow=-1;
  if(!CheckStartingPage(page))return;
  if(AwaitSubmit(page)){stable=0;return;}
  if(lastPage==1){
@@ -456,7 +453,6 @@ using System.Collections.Generic;
        detail.Text=lastAction;stable=0;return;
     }
  }
- if(lastPage==2&&page==1&&pendingSnow){pendingSnow=false;Notice("확인","게이지 종료 · 원두 화면 복귀");}
  if(page!=0&&page==lastPage){stable=0;return;}
  if(page==1&&Goal>0&&taps==0&&!PermitOrder(ScreenScore(),Now)){stable=0;last="";return;}
  bool continuing=page==2&&lastPage==0;
@@ -507,7 +503,7 @@ using System.Collections.Generic;
  if(page==1)pendingSnow=false;
  lastGood=Now;
  int pageWait=Fast&&cardWait<55?FastPageWait:110;
- until=Now+(pendingSnow?pageWait:Pace(pageWait));
+ until=Now+(WatchGauge?pageWait:Pace(pageWait));
  stable=0;
  }catch(Exception ex){Stop("화면 또는 입력 오류 · "+ex.GetType().Name);detail.Text=ex.Message;}
  }
